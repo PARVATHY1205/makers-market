@@ -3,48 +3,34 @@ from .models import Stall, Reservation
 
 
 class StallSerializer(serializers.ModelSerializer):
+    status = serializers.ReadOnlyField()
+
     class Meta:
         model = Stall
-        fields = '__all__'
+        fields = ["id", "code", "zone", "size", "status"]
 
 
 class ReservationSerializer(serializers.ModelSerializer):
-    stall_number = serializers.CharField(source='stall.stall_number', read_only=True)
+    stall_code = serializers.CharField(source="stall.code", read_only=True)
+    stall_zone = serializers.CharField(source="stall.zone", read_only=True)
+    stall_size = serializers.CharField(source="stall.size", read_only=True)
+    vendor_username = serializers.CharField(source="vendor.username", read_only=True)
+    stall_id = serializers.PrimaryKeyRelatedField(
+        queryset=Stall.objects.all(), source="stall", write_only=True
+    )
 
     class Meta:
         model = Reservation
         fields = [
-            'id',
-            'stall',
-            'stall_number',
-            'vendor_name',
-            'business_name',
-            'email',
-            'phone',
-            'product_category',
-            'event_date',
-            'notes',
-            'status',
-            'created_at',
+            "id",
+            "stall_id",
+            "stall",
+            "stall_code",
+            "stall_zone",
+            "stall_size",
+            "vendor",
+            "vendor_username",
+            "status",
+            "created_at",
         ]
-        read_only_fields = ['status', 'created_at']
-
-    def validate(self, data):
-        stall = data['stall']
-        event_date = data['event_date']
-
-        if stall.status == 'MAINTENANCE':
-            raise serializers.ValidationError("This stall is currently under maintenance.")
-
-        already_taken = Reservation.objects.filter(
-            stall=stall,
-            event_date=event_date,
-            status__in=['PENDING', 'CONFIRMED']
-        ).exists()
-
-        if already_taken:
-            raise serializers.ValidationError(
-                f"Stall {stall.stall_number} is already reserved or booked for {event_date}."
-            )
-
-        return data
+        read_only_fields = ["id", "stall", "vendor", "status", "created_at"]

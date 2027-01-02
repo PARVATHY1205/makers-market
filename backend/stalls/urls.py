@@ -1,11 +1,16 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-from .views import StallViewSet, ReservationViewSet
-
-router = DefaultRouter()
-router.register(r'stalls', StallViewSet, basename='stall')
-router.register(r'reservations', ReservationViewSet, basename='reservation')
+from django.urls import path
+from .views import (
+    StallListCreateView,
+    StallDetailView,
+    ReservationListCreateView,
+    ReservationDecideView,
+    LogoutView,
+)
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path("stalls/", StallListCreateView.as_view(), name="stall-list"),
+    path("stalls/<int:pk>/", StallDetailView.as_view(), name="stall-detail"),
+    path("reservations/", ReservationListCreateView.as_view(), name="reservation-list"),
+    path("reservations/<int:pk>/decide/", ReservationDecideView.as_view(), name="reservation-decide"),
+    path("logout/", LogoutView.as_view(), name="api-logout"),
 ]

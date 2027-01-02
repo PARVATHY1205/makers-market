@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Makers' Market — Staff Queue</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./api.js"></script>
+  <script defer src="./staff.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="./index.html"><strong>Makers' Market</strong></a>
+      <a href="./index.html">Stall Map</a>
+      <a href="./requests.html">My Requests</a>
+      <a href="./staff.html">Staff Queue</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Staff Approval Queue</h1>
+
+    <section>
+      <div class="controls">
+        <div class="field">
+          <label for="status-filter">Filter Requests</label>
+          <select id="status-filter">
+            <option value="pending">Pending Only (Needs Decision)</option>
+            <option value="">All Requests</option>
+            <option value="approved">Approved</option>
+            <option value="declined">Declined</option>
+          </select>
+        </div>
+        <button id="refresh-btn" type="button">Refresh Queue</button>
+      </div>
+
+      <p id="status" class="status-msg" role="status"></p>
+      <ul id="staff-list" class="stall-grid"></ul>
+    </section>
+  </main>
+</body>
+</html>

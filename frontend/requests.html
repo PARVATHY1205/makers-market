@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Makers' Market — My Requests</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./api.js"></script>
+  <script defer src="./requests.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="./index.html"><strong>Makers' Market</strong></a>
+      <a href="./index.html">Stall Map</a>
+      <a href="./requests.html">My Requests</a>
+      <a href="./staff.html">Staff Queue</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>My Stall Requests</h1>
+
+    <section>
+      <div class="controls">
+        <button id="refresh-btn" type="button">Refresh Requests</button>
+      </div>
+      <p id="status" class="status-msg" role="status"></p>
+      <ul id="requests-list" class="stall-grid"></ul>
+    </section>
+  </main>
+</body>
+</html>

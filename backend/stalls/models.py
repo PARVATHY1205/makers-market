@@ -1,56 +1,49 @@
+from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class Stall(models.Model):
-    SIZE_CHOICES = [
-        ('SMALL', 'Small (6x6 ft)'),
-        ('MEDIUM', 'Medium (10x10 ft)'),
-        ('LARGE', 'Large (10x20 ft)'),
-    ]
-
-    STATUS_CHOICES = [
-        ('AVAILABLE', 'Available'),
-        ('RESERVED', 'Reserved'),
-        ('BOOKED', 'Booked'),
-        ('MAINTENANCE', 'Maintenance'),
-    ]
-
-    stall_number = models.CharField(max_length=10, unique=True)
-    zone = models.CharField(max_length=50, default='Main Hall')
-    size = models.CharField(max_length=10, choices=SIZE_CHOICES, default='MEDIUM')
-    price_per_day = models.DecimalField(max_digits=8, decimal_places=2)
-    has_power = models.BooleanField(default=False)
-    row = models.PositiveIntegerField(help_text="Grid row position on the stall map")
-    column = models.PositiveIntegerField(help_text="Grid column position on the stall map")
-    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='AVAILABLE')
-
-    class Meta:
-        ordering = ['row', 'column', 'stall_number']
+    code = models.CharField(max_length=20, unique=True)
+    zone = models.CharField(max_length=50)
+    size = models.CharField(max_length=30)
 
     def __str__(self):
-        return f"Stall {self.stall_number} ({self.get_status_display()})"
+        return f"{self.code} ({self.zone} - {self.size})"
+
+    @property
+    def status(self):
+        if self.reservations.filter(status=Reservation.Status.APPROVED).exists():
+            return "reserved"
+        if self.reservations.filter(status=Reservation.Status.PENDING).exists():
+            return "pending"
+        return "free"
 
 
 class Reservation(models.Model):
-    BOOKING_STATUS = [
-        ('PENDING', 'Pending Approval'),
-        ('CONFIRMED', 'Confirmed'),
-        ('CANCELLED', 'Cancelled'),
-    ]
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        DECLINED = "declined", "Declined"
 
-    stall = models.ForeignKey(Stall, on_delete=models.CASCADE, related_name='reservations')
-    vendor_name = models.CharField(max_length=120)
-    business_name = models.CharField(max_length=150)
-    email = models.EmailField()
-    phone = models.CharField(max_length=20)
-    product_category = models.CharField(max_length=100)
-    event_date = models.DateField()
-    notes = models.TextField(blank=True)
-    status = models.CharField(max_length=15, choices=BOOKING_STATUS, default='PENDING')
+    stall = models.ForeignKey(Stall, on_delete=models.PROTECT, related_name="reservations")
+    vendor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reservations")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=["stall"],
+                condition=Q(status="approved"),
+                name="one_approved_reservation_per_stall",
+            ),
+            models.UniqueConstraint(
+                fields=["stall", "vendor"],
+                condition=Q(status="pending"),
+                name="one_pending_request_per_vendor_stall",
+            ),
+        ]
 
     def __str__(self):
-        return f"{self.business_name} -> Stall {self.stall.stall_number} ({self.event_date})"
+        return f"{self.stall.code} - {self.vendor.username} ({self.status})"

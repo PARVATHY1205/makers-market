@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Makers' Market — Stalls</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./api.js"></script>
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="./index.html"><strong>Makers' Market</strong></a>
+      <a href="./index.html">Stall Map</a>
+      <a href="./requests.html">My Requests</a>
+      <a href="./staff.html">Staff Queue</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Market Stall Map</h1>
+
+    <!-- Sign-in Section -->
+    <section id="auth-section">
+      <h2>Vendor Sign In</h2>
+      <form id="login-form" class="controls">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" placeholder="e.g. vendor1" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" required>
+        </div>
+        <button type="submit">Sign In</button>
+      </form>
+      <div id="signed-in-bar" class="controls" hidden>
+        <p id="user-label">Signed in.</p>
+        <button id="logout-btn" type="button">Sign Out</button>
+      </div>
+      <p id="auth-status" class="status-msg" role="status"></p>
+    </section>
+
+    <!-- Stall Grid & Zone Filter -->
+    <section>
+      <h2>Available Stalls</h2>
+      <div class="controls">
+        <div class="field">
+          <label for="zone-filter">Filter by Zone</label>
+          <select id="zone-filter">
+            <option value="">All Zones</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="status" class="status-msg" role="status"></p>
+      <ul id="stall-grid" class="stall-grid"></ul>
+    </section>
+
+    <!-- Selected Stall & Reservation Form -->
+    <section>
+      <h2>Reserve Selected Stall</h2>
+      <p id="selection-details">Click any stall button above to inspect its zone, size, and availability.</p>
+      <form id="reserve-form">
+        <button id="reserve-btn" type="submit" disabled>Request This Stall</button>
+      </form>
+      <p id="reserve-status" class="status-msg" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -4,15 +4,13 @@ from .models import Stall, Reservation
 
 @admin.register(Stall)
 class StallAdmin(admin.ModelAdmin):
-    list_display = ('stall_number', 'zone', 'size', 'price_per_day', 'has_power', 'row', 'column', 'status')
-    list_filter = ('zone', 'size', 'status', 'has_power')
-    search_fields = ('stall_number', 'zone')
-    list_editable = ('status', 'price_per_day')
+    list_display = ("code", "zone", "size", "status")
+    search_fields = ("code", "zone")
 
 
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):
-    list_display = ('business_name', 'vendor_name', 'stall', 'event_date', 'status', 'created_at')
-    list_filter = ('status', 'event_date')
-    search_fields = ('business_name', 'vendor_name', 'email', 'stall__stall_number')
-    list_editable = ('status',)
+    list_display = ("stall", "vendor", "status", "created_at")
+    list_filter = ("status",)
+    search_fields = ("stall__code", "vendor__username")
+    
